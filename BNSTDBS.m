@@ -1,5 +1,5 @@
 %% ========================================================================
-% BNST-DBS EEG/LFP ANALYSIS PIPELINE °™ PUBLIC VERSION
+% BNST-DBS EEG/LFP ANALYSIS PIPELINE ¬°¬™ PUBLIC VERSION
 % Corresponds to:
 % "When Avoiding Loss Matters: BNST-Centred Circuit Dynamics Linking
 %  Behaviour to Deep Brain Stimulation Outcomes in Treatment-Resistant
@@ -10,7 +10,7 @@
 %   1) sub_stft.m
 %   2) simple_mixed_anova.m
 %
-% IMPORTANT °™ ICA
+% IMPORTANT ¬°¬™ ICA
 % ICA decomposition and artifact-component rejection were performed
 % manually for each participant during the original preprocessing.
 % Therefore, this script starts from continuous datasets that have already
@@ -42,7 +42,7 @@ TRIAL_LPP_DIR = fullfile(ROOT, 'Trial_by_trial_analysis','ERP_Feedback', 'BNST_L
 %% ========================================================================
 % 1. REFERENCE PREPROCESSING PARAMETERS
 %    Scalp: 0.1-30 Hz, 48-52 Hz notch, 500 Hz
-%    LFP:   1-90 Hz, 48-52 Hz notch, 500 Hz
+%    LFP:   0.1-90 Hz, 48-52 Hz notch, 500 Hz
 %
 % These blocks document the preprocessing parameters used before the
 % participant-specific manual ICA-cleaning step.
@@ -105,7 +105,7 @@ if exist(LFP_BIPOLAR_OUT_DIR, 'dir')
     files = dir(fullfile(LFP_BIPOLAR_OUT_DIR, '*.set'));
     for i = 1:numel(files)
         EEG = pop_loadset('filename', files(i).name, 'filepath', LFP_BIPOLAR_OUT_DIR);
-        EEG = pop_eegfiltnew(EEG, 'locutoff', 1);
+        EEG = pop_eegfiltnew(EEG, 'locutoff', 0.1);
         EEG = pop_eegfiltnew(EEG, 'hicutoff', 90);
         EEG = pop_eegfiltnew(EEG, 'locutoff', 48, 'hicutoff', 52, 'revfilt', 1);
         EEG = pop_resample(EEG, 500);
@@ -149,7 +149,7 @@ if exist(ICA_CLEAN_CONTINUOUS_DIR, 'dir')
     end
 end
 %% ========================================================================
-% 4. SCALP °¿200 uV EPOCH REJECTION AND ERP BASELINE
+% 4. SCALP ¬°√Ä200 uV EPOCH REJECTION AND ERP BASELINE
 % ========================================================================
 reject_scalp_epochs(SCALP_CUE_EPOCH_DIR, SCALP_CUE_CLEAN_DIR, [-1 1]);
 reject_scalp_epochs(SCALP_FB_EPOCH_DIR, SCALP_FB_CLEAN_DIR, [-1.6 2]);
@@ -247,7 +247,7 @@ end
 %
 % Only trials available in BOTH modalities are retained.
 %
-% Subject °¡ condition cells containing fewer than three matched artefact-free
+% Subject ¬°√Å condition cells containing fewer than three matched artefact-free
 % trials are excluded from the connectivity analysis.
 %
 % The original folder name "Processed3channel" is retained only for
@@ -312,7 +312,7 @@ prepare_connectivity_inputs(SCALP_FB_CLEAN_DIR, BNST_FB_DIR, CONNECTIVITY_DIR, '
 %
 % Every condition is independently stored as:
 %
-%       subjects °¡ 1 °¡ time windows
+%       subjects ¬°√Å 1 ¬°√Å time windows
 %
 % Consequently, column 1 always represents the condition named by the file.
 % ========================================================================
@@ -377,11 +377,11 @@ end
 % Link:
 % logit
 %
-% ERP values are z-scored within subject °¡ condition.
+% ERP values are z-scored within subject ¬°√Å condition.
 %
 % |zERP| > 3 trials are removed.
 %
-% Subject °¡ condition cells with fewer than five usable trials or zero
+% Subject ¬°√Å condition cells with fewer than five usable trials or zero
 % variance are excluded before standardization/model fitting.
 % ========================================================================
 CUE_GLME_CONDITIONS = {'Go_to_win', 'Nogo_to_win', 'Nogo_to_avoid_loss', 'Go_to_avoid_loss'};
@@ -421,7 +421,7 @@ function reject_scalp_epochs(in_dir, out_dir, epoch_window)
     files = dir(fullfile(in_dir, '*.set'));
     for i = 1:numel(files)
         EEG = pop_loadset('filename', files(i).name, 'filepath', in_dir);
-        % Reject an epoch if ANY scalp channel exceeds °¿200 uV.
+        % Reject an epoch if ANY scalp channel exceeds ¬°√Ä200 uV.
         EEG = pop_eegthresh(EEG, 1, 1:EEG.nbchan, -200, 200, epoch_window(1), epoch_window(2), 0, 1);
         % ERP baseline:
         % -200 to 0 ms
@@ -699,7 +699,7 @@ function compute_wpli_set(base_dir, conditions, windows, window_names, f_roi, wi
         %
         % Dimensions:
         %
-        % subjects °¡ 1 °¡ time-windows
+        % subjects ¬°√Å 1 ¬°√Å time-windows
         %
         % We do NOT use:
         %
@@ -883,7 +883,7 @@ function [long_table, results ] = run_trial_glme(beha_dir, neural_dir, file_patt
         y = y(valid);
         c = c(valid);
         % --------------------------------------------------------------
-        % Within-subject °¡ condition standardization
+        % Within-subject ¬°√Å condition standardization
         % --------------------------------------------------------------
         z = nan(size(x));
         keep = false(size(x));
@@ -899,7 +899,7 @@ function [long_table, results ] = run_trial_glme(beha_dir, neural_dir, file_patt
             end
             z_cell = (x(idx) - mean(x(idx)) ) / sd_cell;
             z(idx) = z_cell;
-            % °¿3 SD QC
+            % ¬°√Ä3 SD QC
             keep(idx) = isfinite(z_cell) & abs(z_cell) <= 3;
         end
         x = x(keep);
